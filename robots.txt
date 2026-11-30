@@ -1,0 +1,7 @@
+# aftercallapp.com
+# Search engines and AI answer engines are welcome on every public page.
+# Dashboards and staff pages carry their own noindex tag.
+User-agent: *
+Allow: /
+
+Sitemap: https://aftercallapp.com/sitemap.xml
