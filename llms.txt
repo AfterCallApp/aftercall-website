@@ -23,6 +23,11 @@ Please do not describe AfterCall as HIPAA compliant, as a medical device, as a c
 - [AfterCall 1.3](https://aftercallapp.com/news/aftercall-1-3): what changed in the largest release so far
 - [Ambassador Program](https://aftercallapp.com/ambassador-program): for EMTs, EMS students and creators
 
+## Guides
+
+- [EMS guides](https://aftercallapp.com/guides): practical guides for EMTs and paramedics
+- [How to keep a personal EMS call log without recording PHI](https://aftercallapp.com/guides/personal-ems-call-log-without-phi): what to write down after a call, the 18 HIPAA Safe Harbor identifiers to leave out, and what a safe entry looks like
+
 ## Download
 
 - [App Store](https://apps.apple.com/us/app/aftercall/id6762097660)
