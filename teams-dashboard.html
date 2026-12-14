@@ -932,6 +932,7 @@
     }
     @media (max-width: 620px) { .roster-tools input { width: 100%; } .roster-tools { width: 100%; } .roster-tools select { flex: 1; } }
   </style>
+  <link rel="stylesheet" href="teams-schedule.css?v=1" />
 
 </head>
 <body>
@@ -1045,6 +1046,7 @@
           <button class="tab" data-page="peer"><span class="ico" data-ico="buoy"></span><span class="nav-l">Peer support</span></button>
         <div class="nav-group" data-g="team">Team</div>
           <button class="tab admin-only" data-page="roster"><span class="ico" data-ico="users"></span><span class="nav-l">Roster</span></button>
+          <button class="tab" data-page="schedule"><span class="ico" data-ico="calendar"></span><span class="nav-l">Schedule</span></button>
           <button class="tab" data-page="resources"><span class="ico" data-ico="phone"></span><span class="nav-l">Crisis resources</span></button>
           <button class="tab" data-page="channels"><span class="ico" data-ico="hash"></span><span class="nav-l">Channels</span></button>
         <div class="nav-group" data-g="account">Account</div>
@@ -1568,6 +1570,75 @@
       </div>
     </div>
 
+    <!-- ── Schedule ── -->
+    <!-- The agency's own shift schedule: upload a spreadsheet or .csv, review it,
+         publish it to every member's AfterCall calendar. Logic in teams-schedule.js. -->
+    <div class="page" id="page-schedule">
+      <div class="roster-stats sch-stats" id="schStats"></div>
+
+      <div class="card admin-only" id="schUploadCard">
+        <div class="card-head"><h3>Upload your schedule</h3><span class="head-note">Excel (.xlsx) or .csv</span></div>
+        <div id="schPick">
+          <label class="sch-drop" id="schDrop" for="schFile" tabindex="0">
+            <span class="ico" data-ico="upload"></span>
+            <b>Drop your schedule here</b>
+            <span>or <u>choose a file</u>. One row per shift, or a grid of people by day. You review everything before it is published.</span>
+          </label>
+          <input type="file" id="schFile" accept=".xlsx,.xlsm,.csv,.tsv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+          <div class="sch-help">
+            <div><span class="ico" data-ico="file"></span><span>Exports from most scheduling tools work as they are. Starting from scratch? Use a template:
+              <a href="downloads/teams-schedule-template.csv" download>one row per shift</a> or <a href="downloads/teams-schedule-grid-template.csv" download>people by day</a>.</span></div>
+            <div class="safe"><span class="ico" data-ico="shield"></span><span>Names and shift times only. The file is read in your browser, and only the name, email, times, station,
+              unit and position columns are sent. Never put patient or call details in a schedule.</span></div>
+          </div>
+        </div>
+        <div id="schReview" hidden></div>
+        <div id="schUploadMsg" class="msg"></div>
+      </div>
+
+      <div class="card admin-only mt" id="schUnmatchedCard" hidden>
+        <div class="card-head"><h3>Names to match</h3><span class="head-note" id="schUnmatchedCount"></span></div>
+        <div class="subnote" style="margin-top:0">These names are on the schedule but don’t match anyone with a seat yet. Their shifts are saved, and they
+          appear in the person’s app as soon as they join your agency with the same name or email. Or match them to a member here.</div>
+        <div id="schUnmatched"></div>
+        <div id="schUnmatchedMsg" class="msg"></div>
+      </div>
+
+      <div class="card mt" id="schGridCard">
+        <div class="sch-toolbar">
+          <div class="sch-week" id="schWeekTitle">This week</div>
+          <div class="sch-nav noprint">
+            <button id="schPrev" aria-label="Previous week"><span class="ico" data-ico="chevleft"></span></button>
+            <button id="schToday">Today</button>
+            <button id="schNext" aria-label="Next week"><span class="ico" data-ico="chevright"></span></button>
+          </div>
+          <span class="grow"></span>
+          <input type="search" id="schSearch" class="noprint" placeholder="Search a name" aria-label="Search the schedule by name" />
+          <select id="schStation" class="noprint" aria-label="Filter by station" hidden><option value="">All stations</option></select>
+          <button class="btn sm admin-only noprint" id="schAdd"><span class="ico" data-ico="plus"></span>Add shift</button>
+        </div>
+        <div id="schMsg" class="msg" style="margin:0 0 12px"></div>
+        <div id="schGrid"><div class="empty">Loading the schedule…</div></div>
+        <div class="sch-legend">
+          <span><i style="background:var(--sch-day)"></i>Day</span>
+          <span><i style="background:var(--sch-night)"></i>Night</span>
+          <span><i style="background:var(--sch-long)"></i>24 hours or longer</span>
+          <span class="sch-tznote" id="schTzNote"></span>
+        </div>
+        <div class="subnote">
+          This is the schedule your agency published. Each member sees their own shifts in the AfterCall app, next to any
+          they add themselves. Members need AfterCall 1.3.2 or newer to see them. Shifts a member adds on their own, and
+          their calls, check-ins and journals, are never shown here.
+        </div>
+      </div>
+
+      <div class="card admin-only mt" id="schImportsCard" hidden>
+        <div class="card-head"><h3>Recent uploads</h3><button class="btn danger sm" id="schClearAll" hidden>Remove all upcoming shifts</button></div>
+        <div id="schImports"></div>
+        <div id="schImportsMsg" class="msg"></div>
+      </div>
+    </div>
+
     <!-- ── Resources ── -->
     <div class="page" id="page-resources">
       <div class="grid cols-2">
@@ -2038,6 +2109,12 @@
       x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
       receipt: '<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/>',
       user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+      upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+      file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+      plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      chevleft: '<polyline points="15 18 9 12 15 6"/>',
+      chevright: '<polyline points="9 18 15 12 9 6"/>',
     };
     function ico(name, cls) {
       return '<svg class="ico-svg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -4476,6 +4553,7 @@
       stations: ['Stations', 'Station-level signals and comparison'],
       peer: ['Peer support', 'Check-in requests and how fast they’re picked up'],
       roster: ['Roster', 'Who has a seat, their role and station'],
+      schedule: ['Schedule', 'Your agency’s shifts, published to everyone’s AfterCall calendar'],
       resources: ['Crisis resources', 'What members see in the app when they need help'],
       channels: ['Channels', 'Agency channels and announcements'],
       billing: ['Billing & payments', 'Your plan, seats and payment'],
@@ -4505,6 +4583,8 @@
         return;
       }
       $('page-' + page).classList.add('active');
+      // The Schedule page lives in teams-schedule.js (loaded after this script).
+      if (page === 'schedule' && window.TeamsSchedule) window.TeamsSchedule.show();
     }
     document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showPage(t.dataset.page)));
 
@@ -4587,6 +4667,7 @@
       loadResources(); loadChannels(); loadSettings(); loadPeerRules();
       if (admin) loadDashboardUsers();
       if (admin && MANAGED) loadChannelMembers();
+      if (window.TeamsSchedule) window.TeamsSchedule.refresh();
     }
     function enterApp() {
       $('gate').style.display = 'none';
@@ -4992,5 +5073,8 @@
       else showGate('vSignIn');
     })();
   </script>
+  <!-- The Schedule page: reads the uploaded file in the browser, then talks to the teams-schedule function. -->
+  <script src="teams-schedule-parse.js?v=1"></script>
+  <script src="teams-schedule.js?v=1"></script>
 </body>
 </html>

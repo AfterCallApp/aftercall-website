@@ -12,22 +12,10 @@
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function gtag(){ window.dataLayer.push(arguments); };
 
-  if (hasValidMeasurementId) {
-    var existingTag = document.querySelector('script[src*="googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID + '"]');
-
-    if (!existingTag) {
-      var gtagScript = document.createElement('script');
-      gtagScript.async = true;
-      gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_MEASUREMENT_ID);
-      document.head.appendChild(gtagScript);
-
-      window.gtag('js', new Date());
-      window.gtag('config', GA_MEASUREMENT_ID, {
-        send_page_view: true,
-        linker: { domains: ['aftercallapp.com'] }
-      });
-    }
-  }
+  // GA4 itself is loaded only by cookie-consent.js, after the visitor accepts
+  // analytics cookies and only when no Global Privacy Control signal is set
+  // (Privacy Policy §1.5). This file used to load it on every visit, before
+  // any choice. Events below queue in dataLayer and are sent only if GA loaded.
 
   function getDownloadPlatform(url) {
     if (!url) return null;

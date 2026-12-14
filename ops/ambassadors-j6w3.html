@@ -82,6 +82,30 @@
       </div>
 
       <div class="card">
+        <h2>Codes: conversions and revenue</h2>
+        <p class="muted" style="margin:0 0 10px 0;">Real purchases only: TestFlight / Play test purchases and staff or demo accounts are left out. Revenue is what people paid (USD, before the store cut); commission is on the first paid charge only.</p>
+        <div class="tablewrap"><table>
+          <thead><tr>
+            <th>Code</th><th class="num">Comm %</th><th class="num">Entered code</th><th class="num">Trials</th><th class="num">In trial</th>
+            <th class="num">Converted</th><th class="num">Conv. %</th><th class="num">Paying now</th><th class="num">Cancelled / expired</th><th class="num">Refunded</th>
+            <th class="num">Revenue</th><th class="num">Net revenue</th><th class="num">Commission owed</th><th class="num">Commission paid</th><th class="num">Redeemed in App Store only</th><th>Last signup</th>
+          </tr></thead>
+          <tbody id="codeRows"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Who used a code <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:600;">(newest 500)</span></h2>
+        <div class="tablewrap"><table>
+          <thead><tr>
+            <th>Entered</th><th>Code</th><th>Person</th><th>How</th><th>Store</th><th>Status</th><th>Trial started</th><th>Converted</th>
+            <th class="num">Payments</th><th class="num">Revenue</th><th class="num">Commission</th><th>Payout</th>
+          </tr></thead>
+          <tbody id="peopleRows"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
         <h2>Applications <span id="appCounts" style="text-transform:none;letter-spacing:0;font-weight:600;"></span></h2>
         <div class="tablewrap"><table>
           <thead><tr><th>Received</th><th>Name</th><th>Contact</th><th>Role</th><th class="num">Reach</th><th>Status</th><th>Actions</th></tr></thead>
@@ -175,6 +199,49 @@
         { n: fmtUsd(t.owedEligible), l: 'Owed (eligible)' },
         { n: fmtUsd(t.paidTotal), l: 'Paid to date' }
       ].map(function (s) { return '<div class="stat"><div class="n">' + s.n + '</div><div class="l">' + s.l + '</div></div>'; }).join('');
+
+      var STATE = { trial: 'In trial', active: 'Paying', cancelled: 'Cancelled (still has access)', billing_issue: 'Billing issue', expired: 'Expired', refunded: 'Refunded' };
+      var rep = d.codeReport || [];
+      $('codeRows').innerHTML = rep.length ? rep.map(function (r) {
+        return '<tr>' +
+          '<td class="code">' + esc(r.code) + (r.status !== 'active' ? '<br/><span class="muted">' + esc(r.status) + '</span>' : '') + '</td>' +
+          '<td class="num">' + Number(r.commission_pct || 0) + '%</td>' +
+          '<td class="num">' + fmtInt(r.entered_code) + '</td>' +
+          '<td class="num">' + fmtInt(r.trials_started) + '</td>' +
+          '<td class="num">' + fmtInt(r.in_trial) + '</td>' +
+          '<td class="num">' + fmtInt(r.converted) + '</td>' +
+          '<td class="num">' + (r.conversion_pct == null ? '—' : r.conversion_pct + '%') + '</td>' +
+          '<td class="num">' + fmtInt(r.paying_now) + '</td>' +
+          '<td class="num">' + fmtInt(r.cancelled_or_expired) + '</td>' +
+          '<td class="num">' + fmtInt(r.refunded) + '</td>' +
+          '<td class="num">' + fmtUsd(r.revenue_usd) + '</td>' +
+          '<td class="num">' + fmtUsd(r.net_revenue_usd) + '</td>' +
+          '<td class="num">' + fmtUsd(r.commission_owed_usd) + '</td>' +
+          '<td class="num">' + fmtUsd(r.commission_paid_usd) + '</td>' +
+          '<td class="num">' + fmtInt(r.redeemed_in_store_only) + '</td>' +
+          '<td>' + fmtDate(r.last_signup_at) + '</td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="16" class="muted">No report yet (needs migration 126).</td></tr>';
+
+      var ppl = d.people || [];
+      $('peopleRows').innerHTML = ppl.length ? ppl.map(function (p) {
+        var who = p.username ? '@' + esc(p.username) : '<span class="muted">' + esc(p.userRef) + '…</span>';
+        if (p.environment === 'sandbox') who += ' <span class="pill">test</span>';
+        return '<tr>' +
+          '<td>' + fmtDate(p.attributed_at) + '</td>' +
+          '<td class="code">' + esc(p.ambassador_code) + '</td>' +
+          '<td>' + who + '</td>' +
+          '<td>' + (p.source === 'store_offer_code' ? 'App Store link' : p.source === 'admin' ? 'Added by hand' : 'Typed in app') + '</td>' +
+          '<td>' + esc(p.store === 'APP_STORE' ? 'iOS' : p.store === 'PLAY_STORE' ? 'Android' : (p.store || '—')) + '</td>' +
+          '<td>' + esc(STATE[p.subscription_state] || (p.trial_started_at ? '' : 'Entered code, no trial yet')) + '</td>' +
+          '<td>' + fmtDate(p.trial_started_at) + '</td>' +
+          '<td>' + fmtDate(p.converted_to_paid_at) + '</td>' +
+          '<td class="num">' + fmtInt(p.payment_count) + '</td>' +
+          '<td class="num">' + fmtUsd(p.total_revenue_usd) + '</td>' +
+          '<td class="num">' + (p.commission_owed_usd == null ? '—' : fmtUsd(p.commission_owed_usd)) + '</td>' +
+          '<td>' + esc(p.payout_status || '') + '</td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="12" class="muted">Nobody has used a code yet.</td></tr>';
 
       var counts = d.applicationCounts || {};
       $('appCounts').textContent = ' — ' + Object.keys(counts).map(function (k) { return counts[k] + ' ' + k; }).join(', ');
