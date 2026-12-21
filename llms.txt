@@ -26,6 +26,7 @@ Please do not describe AfterCall as HIPAA compliant, as a medical device, as a c
 ## Guides
 
 - [EMS guides](https://aftercallapp.com/guides): practical guides for EMTs and paramedics
+- [How to rate your fatigue on shift: the Samn-Perelli scale](https://aftercallapp.com/guides/samn-perelli-fatigue-scale-ems): the seven Samn-Perelli levels, how to rate yourself on shift, an example, what the 2018 EMS fatigue guideline recommends, and when to reach out (988)
 - [Questions to ask yourself after a tough call](https://aftercallapp.com/guides/questions-after-a-tough-call): six reflection questions in order, why not to replay the call, an example, and when to reach out (988, Crisis Text Line)
 - [What to do in the first hour after a hard call](https://aftercallapp.com/guides/first-hour-after-a-hard-call): a short routine for the hour after a hard call, what to skip, warning signs that last, and 988 and Crisis Text Line
 - [PCR vs personal call log: what's the difference?](https://aftercallapp.com/guides/pcr-vs-personal-call-log): what a patient care report is for, what a personal call log is for, who can see each, and what belongs in each
