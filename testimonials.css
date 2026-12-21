@@ -25,3 +25,5 @@
 @media(max-width:700px){.testimonials-section{padding:72px 0}.testimonials-heading{display:block;margin-bottom:28px}.testimonials-heading .link{display:inline-block;margin-top:24px}.testimonial-grid{grid-template-columns:1fr;gap:24px}.testimonial-copy,.testimonials-page .testimonial-copy{padding:24px}.testimonials-hero{padding:130px 0 64px}.testimonials-page .testimonial-grid{gap:32px}}
 /* Contain the site's decorative off-canvas layers at intermediate widths. */
 html{overflow-x:clip}
+/* Homepage shares the existing scroll-driven page background; no hard color band. */
+body:not(.testimonials-page) .testimonials-section{background:transparent}
