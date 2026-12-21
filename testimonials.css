@@ -1,0 +1,27 @@
+/* Shared testimonial cards: native controls, no autoplay or eager video downloads. */
+.testimonials-section{padding:110px 0;background:#F5F6FA;color:#6E6E73;scroll-margin-top:90px}
+.testimonials-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:44px}
+.testimonials-heading h2{font-size:clamp(38px,4.7vw,64px);max-width:16ch;margin:16px 0 20px;color:#1D1D1F}
+.testimonials-heading p{max-width:46ch;font-size:19px;line-height:1.6}
+.testimonials-heading .link{white-space:nowrap;color:#4F46E5;padding-bottom:6px}
+.testimonial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.testimonial-card{background:#fff;border:1px solid rgba(10,23,56,.09);border-radius:24px;overflow:hidden;box-shadow:0 14px 48px -30px rgba(10,23,56,.3)}
+.testimonial-card video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#05091C}
+.testimonial-copy{padding:28px 30px 30px}
+.testimonial-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;color:#5965A7;font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin-bottom:18px}
+.testimonial-copy blockquote{font-size:clamp(19px,2vw,25px);line-height:1.4;letter-spacing:-.025em;color:#1D1D1F;font-weight:600;margin:0 0 24px}
+.testimonial-copy h3{color:#1D1D1F;font-size:18px;letter-spacing:-.015em;margin-bottom:6px}
+.testimonial-copy p{font-size:14px;color:#6E6E73;line-height:1.5}
+.testimonials-hero{padding:170px 0 90px;background:radial-gradient(ellipse at 85% 0%,#202B66 0%,#05091C 65%);position:relative}
+.testimonials-hero h1{font-size:clamp(48px,7vw,92px);max-width:14ch;margin:24px 0}
+.testimonials-hero .lede{max-width:48ch}
+.testimonials-jump{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.testimonials-page .testimonial-grid{grid-template-columns:1fr;max-width:1000px;margin:auto;gap:56px}
+.testimonials-page .testimonial-card{scroll-margin-top:100px}
+.testimonials-page .testimonial-copy{padding:32px 40px 38px}
+.testimonials-page .testimonial-copy blockquote{font-size:clamp(23px,3vw,34px);max-width:32ch}
+.testimonials-note{text-align:center;font-size:13px;color:#6E6E73;margin-top:32px}
+.testimonial-card :focus-visible,.testimonials-jump a:focus-visible{outline:3px solid #8B5CF6;outline-offset:4px}
+@media(max-width:700px){.testimonials-section{padding:72px 0}.testimonials-heading{display:block;margin-bottom:28px}.testimonials-heading .link{display:inline-block;margin-top:24px}.testimonial-grid{grid-template-columns:1fr;gap:24px}.testimonial-copy,.testimonials-page .testimonial-copy{padding:24px}.testimonials-hero{padding:130px 0 64px}.testimonials-page .testimonial-grid{gap:32px}}
+/* Contain the site's decorative off-canvas layers at intermediate widths. */
+html{overflow-x:clip}
