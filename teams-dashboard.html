@@ -1459,6 +1459,32 @@
         </div>
       </div>
 
+      <!-- Peer support contact records (dashboard.peerContacts): totals only.
+           Never a name, a station or a number for one supporter. -->
+      <div id="contactsBlock" style="display:none;">
+        <div class="card mt">
+          <div class="card-head"><h3>Peer support contacts</h3><span class="head-note" id="pcHead"></span></div>
+          <div id="pcBody"></div>
+          <div class="subnote">A contact is a check-in that happened: in person, by phone or video, by text, or a day two
+            people wrote to each other in an AfterCall peer support chat. AfterCall records that it took place, never what
+            was said. You see totals only, never who, and how many people were reached stays hidden
+            under <span class="kmin">5</span>.</div>
+        </div>
+        <div class="grid cols-2e mt" id="pcDetail">
+          <div class="card">
+            <div class="card-head"><h3>Follow-ups</h3></div>
+            <div id="pcFollow"></div>
+            <div class="subnote">When a supporter logs a contact they can plan the next one. On time means done by the day
+              after the planned date.</div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>How contacts started</h3></div>
+            <div id="pcOrigin"></div>
+            <div id="pcOutcome" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid cols-2 mt">
         <div class="card">
           <div class="card-head"><h3>Alerts and conversations by week</h3></div>
@@ -2247,7 +2273,7 @@
     // ── Small multiples: several measures stacked on ONE shared week axis ──
     // (never a dual axis). Each panel has its own scale; one hover column per
     // week spans every panel and lists every value for that week.
-    function smallMultiples(el, weeks, panels, tipFor) {
+    function smallMultiples(el, weeks, panels, tipFor, label) {
       const WW = 1100, L = 150, R = 18, GAP = 18, AX = 22;
       const n = weeks.length;
       if (!n) { el.innerHTML = '<div class="empty">No weeks in this window yet.</div>'; return; }
@@ -2329,7 +2355,7 @@
       weeks.forEach((w, i) => {
         svg += `<rect class="hitcol" x="${(L + slot * i).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H - AX}" data-tip="${esc(tipFor(w, i))}"/>`;
       });
-      el.innerHTML = `<div class="heatscroll"><svg class="sm-svg" viewBox="0 0 ${WW} ${H}" role="img" aria-label="Weekly workload and wellbeing">${svg}</svg></div>`;
+      el.innerHTML = `<div class="heatscroll"><svg class="sm-svg" viewBox="0 0 ${WW} ${H}" role="img" aria-label="${esc(label || 'Weekly workload and wellbeing')}">${svg}</svg></div>`;
       bindTips(el);
     }
     function roundTopRect(x, y, w, h, r, fill) {
@@ -3058,6 +3084,8 @@
       ].map((s) => `<div class="stat row-stat"><div class="sv">${s[0]}</div><div class="sl">${s[1]}</div></div>`).join('');
       if (d.peerAlerts) $('ruleSentence').textContent = ruleSentence(d.peerAlerts);
 
+      renderContacts(d);
+
       renderSetup(d);
       renderWaiting(d);
       if (PRO) {
@@ -3642,6 +3670,69 @@
       }
     });
 
+
+    // ── Peer support: contact records (totals only) ──
+    // Left off on purpose, though the API sends them: contacts per supporter
+    // (with one active supporter it is that person's number), and requests for
+    // another check-in and referrals (sensitive, and not floored at 5 people).
+    function renderContacts(d) {
+      const pc = d.peerContacts;
+      $('contactsBlock').style.display = pc ? '' : 'none';
+      if (!pc) return;
+      const lg = pc.logged || {}, mode = lg.byMode || {}, from = lg.byOrigin || {};
+      const fu = pc.followUps || {}, a2c = pc.alertToContact || {}, helped = pc.helped || {};
+      const withheld = '<span class="suppressed-val">' + ico('shield') + 'withheld</span>';
+      const stat = (v, label, color) => `<div class="stat"><div class="sv"${color ? ` style="color:${color}"` : ''}>${v}</div><div class="sl">${label}</div></div>`;
+
+      $('pcHead').textContent = 'last ' + pc.days + ' days';
+      $('pcDetail').style.display = pc.contacts ? '' : 'none';
+      if (!pc.contacts) {
+        $('pcBody').innerHTML = '<div class="empty">No contacts in this window yet. They appear here when a peer supporter or a member logs one in the app, or when the two of them write in an AfterCall peer support chat.</div>';
+        return;
+      }
+
+      const kinds = [
+        { label: 'In person', value: mode.in_person || 0, color: C.s1, week: (x) => x.inPerson },
+        { label: 'Phone or video', value: (mode.phone || 0) + (mode.video || 0), color: C.s2, week: (x) => x.phone + x.video },
+        { label: 'Text', value: mode.text || 0, color: C.s3, week: (x) => x.text },
+        { label: 'AfterCall chat', value: pc.chatDays || 0, color: C.s4, week: (x) => x.chat },
+      ];
+      $('pcBody').innerHTML = '<div class="statgrid" style="margin-bottom:14px;">'
+        + stat(pc.contacts, 'contacts')
+        + stat(pc.peopleReached == null ? withheld : pc.peopleReached, pc.peopleReached == null ? 'people reached (fewer than ' + d.kMin + ')' : 'people reached')
+        + stat(pc.activeSupporters, pc.activeSupporters === 1 ? 'supporter had a contact' : 'supporters had a contact')
+        + '</div>' + strip(kinds, { unit: 'contacts' })
+        + '<div id="chContacts" class="chart-wrap" style="margin-top:16px;"></div>';
+      bindTips($('pcBody'));
+      // The API always returns 13 weeks but counts chats only inside the chosen
+      // window, so draw just the weeks that lie fully inside it.
+      const since = new Date(Date.now() - pc.days * 86400000);
+      const weeks = (pc.weekly || []).filter((x) => new Date(x.weekStart + 'T00:00:00') >= since);
+      smallMultiples($('chContacts'), weeks, [{ title: 'Contacts', subtitle: 'per week', kind: 'stack', height: 110,
+        series: kinds.map((k) => ({ key: k.label, color: k.color, data: weeks.map(k.week) })) }],
+      (x) => '<b>Week of ' + esc(weekLabel(x.weekStart)) + '</b><br/>'
+        + kinds.map((k) => esc(k.label) + ': <b>' + k.week(x) + '</b>').join('<br/>'), 'Peer support contacts per week');
+
+      $('pcFollow').innerHTML = fu.planned ? '<div class="statgrid">'
+        + stat((fu.done || 0) + ' of ' + fu.planned, 'planned follow-ups done')
+        + stat(fu.doneOnTime || 0, 'done on time')
+        + stat(fu.overdue || 0, 'overdue now', fu.overdue ? 'var(--warn)' : 'var(--good)')
+        + '</div>' : '<div class="empty">No follow-ups planned in this window yet.</div>';
+
+      $('pcOrigin').innerHTML = lg.total ? strip([
+        { label: 'After a peer alert', value: from.alert, color: C.s4 },
+        { label: 'Member asked', value: from.member_asked, color: C.s2 },
+        { label: 'Supporter reached out', value: from.supporter_reached_out, color: C.s1 },
+        { label: 'Routine check-in', value: from.routine, color: C.s3 },
+      ], { unit: 'logged contacts' }) : '<div class="empty">Chats only so far. This fills in when contacts outside the app are logged.</div>';
+      bindTips($('pcOrigin'));
+      $('pcOutcome').innerHTML = '<div class="statgrid">'
+        + stat(a2c.alerts ? a2c.withContact + ' of ' + a2c.alerts : '—', 'peer alerts led to a contact')
+        + stat(fmtDur(a2c.medianHours), 'median time from alert to contact')
+        + stat(helped.suppressed !== false ? withheld : fmt(helped.helpedPct, '%'),
+          helped.suppressed !== false ? 'said it helped (fewer than ' + d.kMin + ' people answered)' : 'said it helped')
+        + '</div>';
+    }
 
     // ── Peer support: waiting requests + notify supporters ──
     let PEER_SUPPORTERS = null;
