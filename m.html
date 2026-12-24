@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open in Mail · AfterCall</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+  <link rel="icon" href="/favicon.ico" />
+  <!--
+    Opens one email in Apple Mail: aftercallapp.com/m#<url-encoded Message-ID>.
+    Home Screen widgets can only open https links, and Apple Mail's own link
+    type is message://, so this page turns one into the other.
+    The Message-ID stays after the #, so it is never sent to any server.
+    Keep analytics, the Meta pixel and the cookie banner off this page, and
+    only ever build a message:// link here, so it can't be used to redirect.
+  -->
+  <style>
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; background: #05091C; color: #fff; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; text-align: center; }
+    main { padding: 24px; max-width: 340px; }
+    h1 { font-size: 24px; line-height: 1.25; margin: 0 0 8px; }
+    p { margin: 0 0 24px; color: #C3CBE0; }
+    a { display: block; padding: 16px 24px; border-radius: 999px; background: #fff; color: #05091C; font-weight: 700; text-decoration: none; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">This link has no email</h1>
+    <p id="text">Go back and open it from the widget again.</p>
+    <a id="open" hidden>Open in Mail</a>
+  </main>
+  <script>
+    (function () {
+      function mailLink(hash) {
+        var id;
+        try { id = decodeURIComponent(hash.replace(/^#/, '')); } catch (e) { return ''; }
+        id = id.replace(/^<|>$/g, '');
+        // Local part and domain of a Message-ID. No spaces, quotes or brackets.
+        if (id.length > 300 || !/^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9.-]+$/.test(id)) return '';
+        return 'message://' + encodeURIComponent('<' + id + '>');
+      }
+      function show() {
+        var link = mailLink(window.location.hash);
+        if (!link) return;
+        document.getElementById('title').textContent = 'Opening your email';
+        document.getElementById('text').textContent = 'If Mail did not open, tap the button. The email has to be in the Mail app on this device.';
+        var button = document.getElementById('open');
+        button.href = link;
+        button.hidden = false;
+        window.location.href = link;
+      }
+      window.addEventListener('hashchange', show);
+      show();
+    })();
+  </script>
+</body>
+</html>
