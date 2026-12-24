@@ -16,11 +16,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://aftercallapp.com/guides/questions-after-a-tough-call">
-<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
-<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=4">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=4">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=4">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
 <style>
@@ -65,8 +66,10 @@ h1,h2,h3{color:#fff;font-weight:800;letter-spacing:-.035em;line-height:1.02}
 .nav{position:fixed;inset:0 0 auto;z-index:100;height:56px;background:rgba(5,9,28,.62);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--line);transition:background .4s}
 .nav.on-light{background:rgba(255,255,255,.72);border-color:var(--hair)}
 .nav .shell{display:flex;align-items:center;justify-content:space-between;height:100%;gap:24px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:#fff;letter-spacing:-.02em;font-size:17px;transition:color .4s}
-.brand img{width:28px;height:28px;border-radius:7px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:#fff;letter-spacing:-.02em;font-size:20px;transition:color .4s}
+.brand img{height:36px;width:auto}
+.brand .on-lt,.nav.on-light .brand .on-dk{display:none}
+.nav.on-light .brand .on-lt{display:block}
 .nav.on-light .brand{color:var(--graphite)}
 .navlinks{display:flex;gap:20px;font-size:13px;color:var(--text);transition:color .4s}
 .navlinks a:hover{color:#fff}
@@ -516,8 +519,9 @@ body > section.light{background:#fff}body > section.mist{background:#F5F6FA}
   .nav-burger{justify-self:end}
 }
 @media(min-width:1101px){.mnav{display:none}}
-@media(max-width:1100px){.nav .shell{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.nav .brand{font-size:16px;gap:8px;white-space:nowrap;min-width:0}.nav .brand img{width:26px;height:26px}}
-@media(max-width:480px){.brand-word-teams{display:none}}
+@media(max-width:1100px){.nav .shell{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.nav .brand{font-size:18px;gap:8px;white-space:nowrap;min-width:0}.nav .brand img{height:32px}}
+@media(max-width:480px){.brand-word-teams{display:none}.nav .brand{font-size:16px;gap:7px}.nav .brand img{height:30px}}
+@media(max-width:380px){.nav .brand{font-size:15px;gap:6px}.nav .brand img{height:28px}}
 @media(max-width:350px){.nav .brand .bw{display:none}}
 /* guides */
 .answer{margin:0 0 40px;padding:26px 28px;border-radius:20px;background:#F5F6FA;border:1px solid var(--hair)}
@@ -558,7 +562,7 @@ body > section.light{background:#fff}body > section.mist{background:#F5F6FA}
 <div class="page-bg" id="pageBg" aria-hidden="true"></div>
 <header class="nav" id="nav">
   <div class="shell">
-    <a class="brand" href="/"><img src="/images/home/logo.png" alt=""><span class="bw">AfterCall</span></a>
+    <a class="brand" href="/"><img class="on-dk" src="/images/brand/mark-white.svg" alt="" width="33" height="36"><img class="on-lt" src="/images/brand/mark-deep.svg" alt="" width="33" height="36"><span class="bw">AfterCall</span></a>
     <nav class="navlinks" aria-label="Primary">
       <a href="/#features">Features</a><a href="/#ai">AfterCall AI</a><a href="/#wellness">Wellness</a><a href="/#privacy">Privacy</a><a href="/#pricing">Pricing</a><a href="/ambassador-program">Ambassadors</a><a href="/news">News</a><a class="nav-teams" href="/teams">AfterCall Teams →</a>
     </nav>
@@ -676,7 +680,7 @@ body > section.light{background:#fff}body > section.mist{background:#F5F6FA}
   </div>
   <footer>
     <div class="shell">
-      <div style="display:flex;align-items:center;gap:10px"><img src="/images/home/logo.png" alt="" style="width:22px;height:22px;border-radius:5px"><span>© 2026 AfterCall LLC · Your calls, captured.</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><img src="/images/brand/mark-white.svg" alt="" width="26" height="28" style="height:28px;width:auto"><span>© 2026 AfterCall LLC · Your calls, captured.</span></div>
       <a class="crisis glass" href="tel:988"><i></i>In crisis? Call or text 988.</a>
       <nav aria-label="Footer"><a href="/ambassador-program">Ambassadors</a><a href="/guides">Guides</a><a href="/news">News</a><a href="/teams">For agencies</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:jordan@aftercallapp.com">Contact</a></nav>
     </div>
