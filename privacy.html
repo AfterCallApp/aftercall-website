@@ -88,14 +88,14 @@
 
 <div class="banner">
   <h1>Privacy Policy</h1>
-  <p class="meta">Effective Date: <span>December 8, 2026</span> &nbsp;·&nbsp; Last Updated: <span>December 21, 2026</span></p>
+  <p class="meta">Effective Date: <span>December 8, 2026</span> &nbsp;·&nbsp; Last Updated: <span>December 26, 2026</span></p>
 </div>
 
 <div class="content-wrap">
   <div class="prose">
 <h1>AfterCall Privacy Policy</h1>
 <p><strong>Effective Date:</strong> December 8, 2026</p>
-<p><strong>Last Updated:</strong> December 21, 2026</p>
+<p><strong>Last Updated:</strong> December 26, 2026</p>
 <p>AfterCall LLC ("AfterCall," "we," "us," or "our") respects your privacy. This Privacy Policy explains how we collect, use, disclose, and protect your information when you use the AfterCall mobile application, our website, AfterCall Teams agency workspaces, and related services (the "Service").</p>
 <p><em>Privacy Policy Applicability</em>: This Privacy Policy applies to personal information that AfterCall collects or handles from users of the Service. Personal information includes any information that can be used on its own or with other information in combination to identify or contact one of our users.</p>
 <h2>1. Information We Collect</h2>
@@ -117,11 +117,18 @@
 <h3>1.2 Automatically Collected Information</h3>
 <ul>
 <li><strong>Device Information:</strong> Device type, operating system, app version, unique device identifiers</li>
-<li><strong>Usage Data (Product Analytics):</strong> Passive product-analytics events — screen views, time spent on screens (aggregated on your device into a daily total per screen rather than sent per-transition), and coarse feature events (for example, that a call or journal entry was saved) — linked to your account identifier and sent to our backend (Supabase) in batches, to help us understand how the app is used and improve it. Once per day we also record a single "app opened" event which includes your app version, platform, and app language, whether you currently have notifications enabled, and which AfterCall home-screen widgets you have installed (the widget <strong>types</strong> only — never their contents). Your subscription tier (free or Pro) is attached to analytics events so we can tell which features each group uses. <strong>We never include the content of your journals, call logs, or messages, or any PHI, in analytics — only that an action occurred.</strong> Product analytics are on by default; you can turn them off at any time in Profile → Privacy &amp; Legal (see Section 7.3).</li>
+<li><strong>Usage Data (Product Analytics):</strong> Passive product-analytics events — screen views, time spent on screens (aggregated on your device into a daily total per screen rather than sent per-transition), and coarse feature events (for example, that a call or journal entry was saved) — linked to your account identifier and sent to our backend (Supabase) in batches, to help us understand how the app is used and improve it. We also use PostHog (hosted in the United States) to record screen and step events tied to your account identifier so we can see where people drop off in the app; we configure PostHog to discard IP addresses, and we never send call details, journal entries, wellness answers, messages, PHI, names, or email addresses to PostHog. Once per day we also record a single "app opened" event which includes your app version, platform, and app language, whether you currently have notifications enabled, and which AfterCall home-screen widgets you have installed (the widget <strong>types</strong> only — never their contents). Your subscription tier (free or Pro) is attached to analytics events so we can tell which features each group uses. <strong>We never include the content of your journals, call logs, or messages, or any PHI, in analytics — only that an action occurred.</strong> Product analytics are on by default; you can turn them off at any time in Profile → Privacy &amp; Legal → Help improve AfterCall (see Section 7.3).</li>
 <li><strong>Log Data:</strong> IP address, access times, error logs.</li>
 <li><strong>Voice Feature Telemetry:</strong> For voice call logging, lightweight counts only — whether you completed the flow, how many fields the parser missed, the duration of your review session, the length of the (already-scrubbed) transcript in characters, and the number of PHI redactions applied. <strong>No transcript content is recorded.</strong></li>
 <li><strong>Push Notification Tokens:</strong> If you enable push notifications, we collect device push tokens to deliver notifications via the Expo push notification service.</li>
 <li><strong>Crash Reporting</strong> <strong>and</strong> <strong>Diagnostics:</strong> If crash reporting (such as Sentry) is enabled, we automatically collect technical diagnostic data (device state, OS version, crash stack traces) to identify and fix bugs. We configure diagnostics to avoid capturing journal, call, or message content.</li>
+</ul>
+<p><strong>Mobile App Ad Measurement:</strong> We run advertisements on third-party platforms (such as TikTok) and use limited install-measurement tools to understand how many app downloads those ads produce:</p>
+<ul>
+<li><strong>iPhone (iOS):</strong> We use Apple's SKAdNetwork only. There is no TikTok tracking code in the iOS app, and AfterCall does not send your data to TikTok. Apple sends TikTok an anonymous, delayed report confirming that an ad led to an install.</li>
+<li><strong>Android:</strong> There is no TikTok tracking code in the Android app, and the app does not send any data to TikTok. Google Play counts the downloads that come from our ad links and shows us totals only.</li>
+<li><strong>What is Never Sent:</strong> On both platforms, we never send call logs, journal entries, check-ins, wellness data, messages, names, email addresses, phone numbers, account IDs, signups, or purchase data to TikTok.</li>
+<li><strong>Your Choice:</strong> On iPhone, you can turn ad measurement on or off at any time in Profile → Privacy &amp; Legal → Ad measurement (see Section 7.5).</li>
 </ul>
 <h3>1.3 Information from Third Parties</h3>
 <ul>
@@ -142,7 +149,7 @@
 <li><strong>Ambassador program applications.</strong> If you apply to the AfterCall ambassador program, we collect the information you enter in the form — your name, email address, and optionally your phone number, general location, profession and years of experience, your primary social platform and approximate audience size, a description of the content you make, why you want to partner with us, and how you heard about us. We use it to evaluate your application, to email you the program rules and (if accepted) your ambassador code, and to administer the program. We store it whether or not you have an AfterCall account. To have an application deleted, email <a href="mailto:support@aftercallapp.com">support@aftercallapp.com</a>.</li>
 <li><strong>Public profile pages.</strong> Viewing a public profile page at <code>aftercallapp.com/u/&lt;username&gt;</code> does not require an account, and we do not create one for you by viewing it.</li>
 </ul>
-<p>The website uses essential cookies necessary to operate the site, as well as Meta Pixel (and, where active, analytics and marketing cookies from Google Analytics and HubSpot) to understand visits and ad performance, including page views and clicks to download AfterCall from the App Store or Google Play. We do NOT use cookies or Meta Pixel inside the AfterCall mobile app, and we never send journal content, call logs, messages, PHI, or app account data through website cookies or pixels. You may manage or disable non-essential website cookies through your browser settings, Google's opt-out tools, or Meta's ad preferences. Our website honors Global Privacy Control (GPC) opt-out preference signals as required by applicable law; we do not otherwise respond to legacy browser "Do Not Track" (DNT) signals.</p>
+<p>The website uses essential cookies necessary to operate the site, as well as Meta Pixel (and, where active, analytics and marketing cookies from Google Analytics and HubSpot) to understand visits and ad performance, including page views and clicks to download AfterCall from the App Store or Google Play. We do NOT use cookies or Meta Pixel inside the AfterCall mobile app. Our mobile app uses only the limited install-measurement tools described in Section 1.2 (Mobile App Ad Measurement), and we never send journal content, call logs, messages, PHI, or app account data through website cookies, pixels, or mobile ad measurement. You may manage or disable non-essential website cookies through your browser settings, Google's opt-out tools, or Meta's ad preferences. Our website honors Global Privacy Control (GPC) opt-out preference signals as required by applicable law; we do not otherwise respond to legacy browser "Do Not Track" (DNT) signals.</p>
 <h2>2. How We Use Information</h2>
 <p>We use your information to:</p>
 <ul>
@@ -161,6 +168,7 @@
 <p>Some AI features — such as the daily insight shown in the app and on home-screen widgets — are generated from de-identified, aggregate statistics about your own activity (for example, counts and trends) rather than the content of your entries. As with all AI features, only the minimum data needed is sent to the third-party AI service.</p>
 <p>For voice call logging and CAD dispatch parsing, your input passes through an on-device pattern-based PHI scrubber <strong>before</strong> any text is sent to the AI parser. The scrubber redacts names, addresses, phone numbers, MRN-shaped strings, specific dates and times, and other identifiers; only the scrubbed text reaches the AI. This is a defense-in-depth measure and is not a substitute for your own responsibility to avoid entering identifying information. Raw voice audio is never sent to AI — only the on-device-transcribed text after scrubbing.</p>
 <p>Saved AfterCall AI conversations are stored in your account on Supabase until you delete them.</p>
+<p><strong>Turning Off AI Features:</strong> You can turn off optional AfterCall AI features (such as AI insights, reflections, and chat) at any time in Profile → Privacy &amp; Legal → AfterCall AI. Turning off AI features does not disable our patient-privacy (PHI) safeguards for content you choose to share with others. If you have AI features turned off and choose to share a post or message, the app will ask your permission before running an automated AI check (via Google's Gemini API) for potential patient identifiers, unless you have chosen to always allow that check; if you decline, the content will not be sent to the AI provider and cannot be shared.</p>
 <p class="bold-notice">You should not enter PHI or other sensitive identifying information into the Service, as scrubbed text may still be transmitted to third-party AI providers and our scrubber cannot guarantee 100% detection.</p>
 <h2>4. How We Share Information</h2>
 <p>We do NOT sell your personal information for monetary consideration. However, our website's use of third-party advertising and measurement technologies (such as Meta Pixel) may be considered "sharing" for cross-context behavioral advertising or "targeted advertising" under certain U.S. state privacy laws. You can opt out of this activity as described in Sections 1.5 and 7. We may share information in the following circumstances:</p>
@@ -200,12 +208,14 @@
 <li>Payment processing (Apple, Google, RevenueCat)</li>
 <li>Agency billing (Stripe)</li>
 <li>Mobile infrastructure and push notifications (Expo)</li>
-<li>Website analytics and ad measurement (Meta, Google Analytics)</li>
+<li>Website analytics (Google Analytics)</li>
+<li>Product analytics (PostHog)</li>
 <li>Email delivery and marketing email (Resend, Mailchimp)</li>
 <li>Customer relationship management (HubSpot), including your optional answer to &ldquo;How did you hear about AfterCall?&rdquo;</li>
 <li>Analytics and crash reporting (including Sentry, if enabled)</li>
 </ul>
 <p>These providers are bound by confidentiality obligations and may use your information only to provide services to AfterCall.</p>
+<p><strong>Third-Party Advertising Measurement Partners:</strong> Separately from our service providers above, we disclose limited advertising-measurement data to Meta (on our website via Meta Pixel, as described in Section 1.5). Meta processes that data under its own privacy policy and terms.</p>
 <h3>4.3 Legal Requirements</h3>
 <p>We may disclose information when required by law, court order, or legal process, or to protect the rights, property, or safety of AfterCall, our users, or others.</p>
 <h3>4.4 Business Transfers</h3>
@@ -278,9 +288,11 @@
 <h3>7.2 European Residents (GDPR)</h3>
 <p>If you are located in the European Economic Area, you have rights under the General Data Protection Regulation, including the rights listed above and the right to lodge a complaint with a supervisory authority.</p>
 <h3>7.3 Analytics Opt-Out</h3>
-<p>You can turn off product-analytics collection at any time in Profile → Privacy &amp; Legal. When analytics are off, the app stops sending screen-view, dwell-time, and feature-event data. This choice does not affect information required to operate the Service, such as sign-in, data sync, and subscription status.</p>
+<p>You can turn off product-analytics collection at any time in Profile → Privacy &amp; Legal → Help improve AfterCall. When analytics are off, the app stops sending screen-view, dwell-time, and feature-event data. This choice does not affect information required to operate the Service, such as sign-in, data sync, and subscription status.</p>
 <h3>7.4 Research Choice</h3>
 <p>Research use of your de-identified check-in statistics (Section 4.5) is off unless you turn on <strong>Help EMS research</strong> — when you sign up, on the screen where you accept these updated Terms, or any time in Profile → Privacy &amp; Legal — and you can turn it off there at any time. Your choice is stored with your account, so it follows you to a new device. Product analytics (Section 7.3) and research use are separate choices. Your optional sex and race / ethnicity answers can be added, changed, or cleared at any time in <strong>Profile → Privacy &amp; Legal → About you</strong>; they are used only while Help EMS research is on.</p>
+<h3>7.5 Ad Measurement Choice</h3>
+<p>On iPhone, you can turn ad measurement on or off at any time in Profile → Privacy &amp; Legal → Ad measurement. Turning ad measurement off stops the app from registering installs or app opens with Apple's SKAdNetwork, starting the next time you open the app. The Android app has no ad measurement to turn off. Ad measurement is separate from product analytics (Section 7.3) and research participation (Section 7.4).</p>
 <h2>8. Children's Privacy</h2>
 <p>The Service is not intended for use by individuals under 18 years of age. We do not knowingly collect information from children. If you believe we have collected information from a child, please contact us immediately.</p>
 <h2>9. International Users</h2>
