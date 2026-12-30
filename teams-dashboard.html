@@ -1274,7 +1274,7 @@
         <div class="kfloor">
           Every wellbeing number on this page is an aggregate over at least
           <b><span class="kmin">5</span> contributing members</b> — per window, per week, and per
-          station. Below that floor the number is withheld entirely, so a small group can never be
+          station. A station with fewer members than that shows no counts either. Below that floor the number is withheld entirely, so a small group can never be
           reverse-read. Adoption runs on trust; this is what keeps it.
         </div>
       </div>
@@ -1342,7 +1342,8 @@
             <tbody id="wlStationBody"></tbody>
           </table>
         </div>
-        <div class="subnote">Only stations with at least <span class="kmin">5</span> members are broken out. Counts are the
+        <div class="subnote">Only stations with at least <span class="kmin">5</span> members are broken out, and one more may be
+          left out so a small station can't be worked out from your totals. Counts are the
           station's own; stress and fatigue are withheld until <span class="kmin">5</span> people at that station checked in.</div>
       </div>
 
@@ -1390,9 +1391,10 @@
           </table>
         </div>
         <div class="subnote">Color shows how far a station sits from your agency-wide number — the number in the cell is
-          the station's own. Wellbeing cells are withheld for any station under <span class="kmin">5</span> members or
-          contributors, and the 14-day signals for any station under <span class="kmin">5</span> members. Peer alerts are
+          the station's own. A station under <span class="kmin">5</span> members shows no numbers at all, and stress and
+          fatigue also need <span class="kmin">5</span> people who checked in. Peer alerts are
           counts of check-ins routed to your peer team — never who. Assign stations on the Roster tab.</div>
+        <div class="subnote" id="stationWithheldNote"></div>
       </div>
     </div>
 
@@ -2566,6 +2568,24 @@
       if (DATA) { const v = workloadView(DATA); renderTiming(v.timing, DATA.kMin, v.calls); }
     }));
 
+    // ── Withheld stations ──
+    // The server sends no numbers for a station under kMin members, or for the
+    // one hidden with it so the small one can't be worked out from the agency
+    // totals (stationBreakdown[].withheld: 'small' | 'protects_small').
+    function withheldWhy(s, kMin) {
+      return s.withheld === 'protects_small'
+        ? 'Hidden so a smaller station’s numbers can’t be worked out from your agency totals'
+        : 'Fewer than ' + kMin + ' members, so its numbers are never shown on their own';
+    }
+    function withheldNote(d) {
+      const list = d.stationBreakdown || [];
+      if (!list.some((s) => s.withheld)) return '';
+      return 'Stations under ' + d.kMin + ' members show no numbers.'
+        + (list.some((s) => s.withheld === 'protects_small')
+          ? ' One larger station is hidden too, because the small one could otherwise be worked out by subtracting from your agency totals.'
+            + ' Giving everyone a station with ' + d.kMin + ' or more members on the Roster tab brings it back.' : '');
+    }
+
     // ── Station check-in signals ──
     const SIGNAL_LABEL = { high_acuity: 'High-acuity run', stress: 'Stress above normal', heavy_runs: 'Repeated peer alerts' };
     function daysAgo(iso) {
@@ -2573,7 +2593,7 @@
       return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
     }
     function stationStatusPill(s) {
-      if (s.signalsSuppressed) return '<span class="stpill ok">' + ico('shield') + 'Under 5 members</span>';
+      if (s.withheld) return '<span class="stpill ok">' + ico('shield') + (s.withheld === 'small' ? 'Under ' + DATA.kMin + ' members' : 'Withheld') + '</span>';
       if (s.checkInDue) return '<span class="stpill due">' + ico('alert') + 'Check in</span>';
       if (s.needsCheckIn) return '<span class="stpill done">' + ico('check') + 'Checked in ' + esc(daysAgo(s.lastCheckInAt)) + '</span>';
       return '<span class="stpill steady">' + ico('check') + 'Steady</span>';
@@ -2610,7 +2630,7 @@
         const anyEligible = (d.stationBreakdown || []).some((s) => !s.signalsSuppressed);
         el.innerHTML = '<div class="allclear">' + ico('check') + '<span>'
           + (anyEligible ? 'No station stands out over the last ' + ((d.stationSignals && d.stationSignals.days) || 14) + ' days.'
-            : 'No station has 5 or more members yet — assign stations on the Roster tab to see station signals.')
+            : 'No station has enough members to show yet — assign stations on the Roster tab to see station signals.')
           + '</span></div>';
         return;
       }
@@ -2648,8 +2668,12 @@
     function renderStationTable(d) {
       const base = (d.stationSignals && d.stationSignals.baseline) || {};
       const agencyActivePct = pct(d.activity.activeInWindow, d.seats.activeMembers);
-      const maxCalls = Math.max(1, ...(d.stationBreakdown || []).map((s) => s.callsLogged));
+      const maxCalls = Math.max(1, ...(d.stationBreakdown || []).map((s) => s.callsLogged || 0));
       const rows = (d.stationBreakdown || []).map((s) => {
+        if (s.withheld) {
+          const why = esc('<b>' + esc(s.station) + '</b><br/>' + esc(withheldWhy(s, d.kMin)));
+          return `<tr><td><b>${esc(s.station)}</b></td>${`<td class="num supp" data-tip="${why}"><span>—</span></td>`.repeat(9)}<td>${stationStatusPill(s)}</td></tr>`;
+        }
         const r = s.recent;
         const activePct = pct(s.activeMembers, s.members);
         const name = esc(s.station);
@@ -2669,6 +2693,7 @@
       }).join('');
       $('stationBody').innerHTML = rows || '<tr><td colspan="11" class="empty">No stations yet — assign stations on the Roster tab.</td></tr>';
       bindTips($('stationBody'));
+      $('stationWithheldNote').textContent = withheldNote(d);
     }
     function stationCsv() {
       if (!DATA) return;
@@ -2677,7 +2702,7 @@
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       const lines = (DATA.stationBreakdown || []).map((s) => {
         const r = s.recent || {};
-        const status = s.signalsSuppressed ? 'Under 5 members' : s.checkInDue ? 'Check in' : s.needsCheckIn ? 'Checked in' : 'Steady';
+        const status = s.withheld === 'small' ? 'Under ' + DATA.kMin + ' members' : s.withheld ? 'Withheld' : s.checkInDue ? 'Check in' : s.needsCheckIn ? 'Checked in' : 'Steady';
         return [s.station, s.members, s.activeMembers, s.callsLogged, s.checkInPct, s.avgPostCallStress, s.avgFatigue,
           s.recent ? r.highAcuity : '', s.recent ? r.highAcuityPct : '', s.recent ? r.avgPostCallStress : '', s.recent ? r.peerAlerts : '', status].map(q).join(',');
       });
@@ -2859,6 +2884,12 @@
     }
 
     function renderDashboard(d) {
+      // A teams-admin older than this page still sends small stations' counts:
+      // drop them here, before anything is drawn or exported.
+      (d.stationBreakdown || []).forEach((s) => {
+        if (s.withheld !== undefined || s.members >= d.kMin) return;
+        Object.assign(s, { withheld: 'small', members: null, activeMembers: null, callsLogged: null, checkInPct: null, lastCheckInAt: null });
+      });
       DATA = d;
       // Teams Essentials vs Teams Pro: the server decides what the payload
       // carries; the page only lays out what it was given.
@@ -3105,9 +3136,17 @@
     }
     function renderStationGlance(d) {
       const stations = (d.stationBreakdown || []).slice().sort((a, b) =>
-        Number(b.checkInDue) - Number(a.checkInDue) || Number(b.needsCheckIn) - Number(a.needsCheckIn) || b.callsLogged - a.callsLogged);
-      const smax = Math.max(1, ...stations.map((s) => s.callsLogged));
+        Number(!!a.withheld) - Number(!!b.withheld) || Number(b.checkInDue) - Number(a.checkInDue)
+        || Number(b.needsCheckIn) - Number(a.needsCheckIn) || (b.callsLogged || 0) - (a.callsLogged || 0) || a.station.localeCompare(b.station));
+      const smax = Math.max(1, ...stations.map((s) => s.callsLogged || 0));
       $('stationGlance').innerHTML = stations.length ? stations.slice(0, 8).map((s) => {
+        if (s.withheld) {
+          return `<div class="sg-row" data-tip="${esc('<b>' + esc(s.station) + '</b><br/>' + esc(withheldWhy(s, d.kMin)))}">
+          <div class="sg-name">${esc(s.station)}<span>numbers withheld</span></div>
+          <div class="sg-bar hatch"></div>
+          <div class="sg-st">${stationStatusPill(s)}</div>
+        </div>`;
+        }
         const r = s.recent;
         const heavy = r ? r.highAcuity : null;
         const share = r && r.calls ? r.highAcuity / r.calls : 0;
@@ -3184,7 +3223,7 @@
       renderLoadVsWellbeing(d);
     }
     function wellbeingStations(d) {
-      return (d.stationBreakdown || []).filter((s) => s.station !== 'Unassigned' || s.members >= d.kMin)
+      return (d.stationBreakdown || []).filter((s) => s.station !== 'Unassigned' || !s.withheld)
         .slice().sort((x, y) => x.station.localeCompare(y.station, undefined, { numeric: true }));
     }
     function renderWellbeingScope(d) {
@@ -3192,19 +3231,19 @@
       const card = $('wbScopeCard');
       if (!list.length) { card.style.display = 'none'; WB_STATION = null; return; }
       card.style.display = '';
-      if (WB_STATION && !list.some((s) => s.station === WB_STATION && s.members >= d.kMin)) WB_STATION = null;
+      if (WB_STATION && !list.some((s) => s.station === WB_STATION && !s.withheld)) WB_STATION = null;
       $('wbScope').innerHTML = '<button data-st=""' + (WB_STATION ? '' : ' class="on"') + '>All stations<span class="cnt">' + d.seats.activeMembers + '</span></button>'
         + list.map((s) => {
-          const small = s.members < d.kMin;
-          return '<button data-st="' + esc(s.station) + '"' + (WB_STATION === s.station ? ' class="on"' : '') + (small ? ' disabled title="Fewer than ' + d.kMin + ' members — never shown on its own"' : '') + '>'
-            + esc(s.station) + '<span class="cnt">' + s.members + '</span></button>';
+          return '<button data-st="' + esc(s.station) + '"' + (WB_STATION === s.station ? ' class="on"' : '') + (s.withheld ? ' disabled title="' + esc(withheldWhy(s, d.kMin)) + '"' : '') + '>'
+            + esc(s.station) + (s.withheld ? '' : '<span class="cnt">' + s.members + '</span>') + '</button>';
         }).join('');
       wbNote(WB_STATION ? null : d);
     }
     function wbNote(d, station, members) {
       $('wbScopeNote').innerHTML = station
         ? '<b>' + esc(station) + '</b> · ' + plural(members, 'member') + '. Every number still needs ' + (DATA ? DATA.kMin : 5) + '+ people.'
-        : 'Whole agency · ' + plural(d ? d.seats.activeMembers : 0, 'member') + '. Stations under ' + (DATA ? DATA.kMin : 5) + ' members can’t be shown on their own.';
+        : 'Whole agency · ' + plural(d ? d.seats.activeMembers : 0, 'member') + '. Stations under ' + (DATA ? DATA.kMin : 5) + ' members can’t be shown on their own.'
+          + (d && (d.stationBreakdown || []).some((s) => s.withheld === 'protects_small') ? ' One larger station is hidden with them so they can’t be worked out.' : '');
     }
     function loadWellbeingStation() {
       const station = WB_STATION;
@@ -3220,7 +3259,7 @@
             renderWellbeingScope(DATA);
             renderWellbeing(DATA);
             wbNote(DATA);
-            $('wbScopeNote').innerHTML += ' <b>' + esc(station) + '</b> has fewer than ' + DATA.kMin + ' members, so it isn’t shown on its own.';
+            $('wbScopeNote').innerHTML += ' <b>' + esc(station) + '</b>: ' + esc(withheldWhy(r.stationScope || {}, DATA.kMin)) + '.';
             return;
           }
           renderWellbeing(r);
